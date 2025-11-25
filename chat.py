@@ -1,14 +1,29 @@
+
 def gcd(a, b):
     while b != 0:
         a, b = b, a % b
     return a
 
-def mod_inverse(e, phi):
-    for d in range(3, phi):
-        if (d * e) % phi == 1:
-            return d
-    return None
 
+def mod_inverse(e, phi):
+    t, newt = 0, 1
+    r, newr = phi, e
+
+    while newr != 0:
+        q = r // newr
+        t, newt = newt, t - q * newt
+        r, newr = newr, r - q * newr
+
+    if r > 1:
+        return None  
+
+    if t < 0:
+        t = t + phi
+
+    return t
+
+
+# GENERATE e, d, n, phi
 def rsa_keygen(p, q):
     n = p * q
     phi = (p - 1) * (q - 1)
@@ -21,20 +36,18 @@ def rsa_keygen(p, q):
     return e, d, n, phi
 
 
+# ENKRIPSI
 def rsa_encrypt(message, e, n):
     return [pow(ord(char), e, n) for char in message]
 
 
+# DEKRIPSI
 def rsa_decrypt(cipher, d, n):
     return ''.join(chr(pow(c, d, n)) for c in cipher)
 
 
-# =============================
-#              MAIN
-# =============================
-
 print("=== RSA ENCRYPTION / DECRYPTION ===")
-print("Masukkan dua angka prima (p dan q)")
+print("Masukkan dua angka prima p dan q (minimal 5 untuk hasil terbaik).")
 
 p = int(input("Masukkan p: "))
 q = int(input("Masukkan q: "))
@@ -48,11 +61,11 @@ print(f"e (public key) = {e}")
 print(f"d (private key) = {d}")
 
 
-# LOOP MENU
+
 while True:
     print("\n=== Menu ===")
-    print("1. Enkripsi")
-    print("2. Dekripsi")
+    print("1. Enkripsi Pesan")
+    print("2. Dekripsi Pesan")
     print("3. Keluar")
 
     choice = input("Pilih opsi (1/2/3): ")
